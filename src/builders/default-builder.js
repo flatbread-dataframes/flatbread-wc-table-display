@@ -9,11 +9,17 @@ export class DefaultTableBuilder extends BaseTableBuilder {
                     padding-top: var(--section-spacing-top, 1.25em);
                     padding-left: calc(var(--section-indent, 1rem) * var(--indent-level, 0));
                 }
+                tbody[section-group] td {
+                    padding-top: var(--section-spacing-top, 1.25em);
+                }
                 tbody:has([section-header]) + tbody [section-header] {
                     padding-top: 0
                 }
-            ${this.getSectionHeaderSizingRules()}
-            ${this.getSectionIndentRules()}
+                tbody:has([section-header]) + tbody[section-group] td {
+                    padding-top: 0
+                }
+                ${this.getSectionHeaderSizingRules()}
+                ${this.getSectionIndentRules()}
             `,
             columnBorders: `
                 [column-edge] {
@@ -356,12 +362,23 @@ export class DefaultTableBuilder extends BaseTableBuilder {
         // Get section groups and build content
         const groups = this.createDataGroupsFromSpans(sectionLevels)
         return groups.map(group => {
-            const sections = [this.buildSectionHeader(group)]
+            const sections = []
 
             if (group.dataSlice) {
                 const { start, end, dropLevels } = group.dataSlice
                 const sectionData = this.data.createSlicedView(start, end, dropLevels)
-                sections.push(this.buildTbody(sectionData))
+
+                if (this.isCollapsibleSection(sectionData)) {
+                    sections.push(this.buildSectionHeader(group, {
+                        values: this.data.values[start],
+                        irow: start,
+                    }))
+                } else {
+                    sections.push(this.buildSectionHeader(group))
+                    sections.push(this.buildTbody(sectionData))
+                }
+            } else {
+                sections.push(this.buildSectionHeader(group))
             }
 
             return sections.join("")
@@ -388,7 +405,7 @@ export class DefaultTableBuilder extends BaseTableBuilder {
      * Builds header row for a section
      * @param {Object} group - Group object from createDataGroupsFromSpans
      */
-    buildSectionHeader(group) {
+    buildSectionHeader(group, rowData = null) {
         // Calculate remaining index levels (total - sections)
         const remainingLevels = this.data.index.nlevels - this.options.styling.sectionLevels
 
@@ -405,11 +422,11 @@ export class DefaultTableBuilder extends BaseTableBuilder {
             : this.options.naRep
         const headerCell = `<th ${this.buildAttributeString(attributes)} part="section-header">${label}</th>`
 
-        // Create cells for data columns with proper attributes
-        const dataCells = Array(this.data.columns.length)
-            .fill(null)
-            .map((_, icol) => this.buildCell("", 0, icol, null))
-            .join("")
+        // When rowData is provided, populate data cells with actual values
+        // instead of empty placeholders (collapsed section)
+        const dataCells = rowData
+            ? rowData.values.map((value, icol) => this.buildCell(value, rowData.irow, icol)).join("")
+            : Array(this.data.columns.length).fill(null).map((_, icol) => this.buildCell("", 0, icol)).join("")
 
         return `
             <tbody section-group part="section-group">
@@ -557,6 +574,18 @@ export class DefaultTableBuilder extends BaseTableBuilder {
             if (currentPath[i] !== lastPath[i]) return true
         }
         return false
+    }
+
+    /**
+     * Checks if a section can be collapsed into its header row.
+     * A section is collapsible when it contains a single data row
+     * whose remaining index values are all empty (structural padding).
+     * @param {Data} sectionData - Sliced data for the section
+     * @returns {boolean}
+     */
+    isCollapsibleSection(sectionData) {
+        if (sectionData.index.length !== 1) return false
+        return sectionData.index.values[0].every(v => v == null || v === "")
     }
 
     // MARK: cell
