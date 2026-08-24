@@ -345,7 +345,7 @@ export class DefaultTableBuilder extends BaseTableBuilder {
     /**
      * Builds the complete table body structure, handling sections if needed
      */
-    buildBody() {
+    buildBody(data) {
         const sectionLevels = this.options.styling.sectionLevels
 
         // If no sections requested or not a multiindex, build single tbody
@@ -377,7 +377,7 @@ export class DefaultTableBuilder extends BaseTableBuilder {
         const indexRows = this.buildIndexRows(data)
 
         data.values.forEach((row, irow) => {
-            const dataCells = this.buildDataCells(row, irow)
+            const dataCells = this.buildDataCells(row, irow, data.index.values[irow])
             indexRows[irow] = indexRows[irow].concat(dataCells)
         })
 
@@ -408,7 +408,7 @@ export class DefaultTableBuilder extends BaseTableBuilder {
         // Create cells for data columns with proper attributes
         const dataCells = Array(this.data.columns.length)
             .fill(null)
-            .map((_, icol) => this.buildCell("", 0, icol))
+            .map((_, icol) => this.buildCell("", 0, icol, null))
             .join("")
 
         return `
@@ -424,9 +424,9 @@ export class DefaultTableBuilder extends BaseTableBuilder {
      * @param {number} irow - Row index
      * @returns {string[]} Array of HTML strings for data cells
      */
-    buildDataCells(row, irow) {
+    buildDataCells(row, irow, indexValue) {
         return row.map((value, icol) =>
-            this.buildCell(value, irow, icol)
+            this.buildCell(value, irow, icol, indexValue)
         )
     }
 
@@ -560,7 +560,7 @@ export class DefaultTableBuilder extends BaseTableBuilder {
     }
 
     // MARK: cell
-    getCellAttributes(irow, icol) {
+    getCellAttributes(irow, icol, indexValue) {
         const attrs = this.data.columns.attrs[icol]
 
         const dataAttributes = {
@@ -572,7 +572,7 @@ export class DefaultTableBuilder extends BaseTableBuilder {
         const edgeAttributes = {
             "index-edge": icol === 0,
             "column-edge": this.filteredColumnEdges.includes(icol),
-            "margin-edge-idx": this.testMarginEdge(this.data.index.values[irow]),
+            "margin-edge-idx": this.testMarginEdge(indexValue),  // ← changed
             "margin-edge-col": this.marginEdgeCols.includes(icol),
         }
 

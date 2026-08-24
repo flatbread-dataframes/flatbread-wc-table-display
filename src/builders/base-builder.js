@@ -44,11 +44,10 @@ export class BaseTableBuilder {
     }
 
     // MARK: cell
-    buildCell(value, irow, icol) {
+    buildCell(value, irow, icol, indexValue) {
         const formattedValue = this.getFormattedValue(value, icol)
-        const attributes = this.getCellAttributes(irow, icol)
+        const attributes = this.getCellAttributes(irow, icol, indexValue)
         const part = this.getCellPart(irow, icol)
-
         return `<td ${attributes} part="${part}">${formattedValue}</td>`
     }
 
@@ -58,7 +57,7 @@ export class BaseTableBuilder {
         return this.formatValue(value, attrs.dtype, formatOptions)
     }
 
-    getCellAttributes(irow, icol) {
+    getCellAttributes(irow, icol, indexValue) {
         const attrs = this.data.columns.attrs[icol]
 
         const dataAttributes = {
@@ -70,7 +69,7 @@ export class BaseTableBuilder {
         const edgeAttributes = {
             "index-edge": icol === 0,
             "column-edge": this.data.columns.edges.slice(1).includes(icol),
-            "margin-edge-idx": this.testMarginEdge(this.data.index.values[irow]),
+            "margin-edge-idx": this.testMarginEdge(indexValue),  // ← changed
             "margin-edge-col": this.marginEdgeCols.includes(icol),
         }
 

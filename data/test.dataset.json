@@ -39,6 +39,17 @@
             "options": {
                 "section-levels": "1"
             }
+        },
+        {
+            "filters": {
+                "source": "sightings"
+            },
+            "dataUrl": "data/sightings.json",
+            "options": {
+                "section-levels": "1",
+                "hide-row-borders": true,
+                "margin-labels": "Totals;Subtotals"
+            }
         }
     ]
 }
