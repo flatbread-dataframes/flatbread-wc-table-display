@@ -30,7 +30,7 @@ export class DefaultTableBuilder extends BaseTableBuilder {
                 tbody tr:not(:first-of-type):has(th[rowspan]) :where(th, td) {
                     border-top: 1px solid var(--border-color, currentColor);
                 }
-                tbody[section-group]:not(:has(+ tbody[section-group])) :where(th, td) {
+                tbody[section-group]:not(:has(+ tbody[section-group])):not(:last-child) :where(th, td) {
                     border-bottom: 1px solid var(--border-color, currentColor)
                 }
             `,
