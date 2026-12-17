@@ -1,5 +1,6 @@
 import { Columns } from "./axis/columns.js"
 import { Index } from "./axis/index.js"    // CHANGED: was Axis
+import { SEPARATOR } from "./markers.js"
 
 export class Data extends EventTarget {
     constructor(data={}) {
@@ -138,7 +139,7 @@ export class Data extends EventTarget {
      */
     // CHANGED: uses nested format, dtypes/formatOptions handled within columns object
     createTrimmedView(options) {
-        const { maxRows, maxColumns, trimSize, separator } = options.truncation
+        const { maxRows, maxColumns, trimSize } = options.truncation
         let values = this.values
         let indexValues = this.index.values
         let columnValues = this.columns.values
@@ -147,12 +148,12 @@ export class Data extends EventTarget {
         if (values.length > maxRows) {
             const head = values.slice(0, trimSize)
             const tail = values.slice(-trimSize)
-            const sepRow = Array(this.columns.length).fill(separator)
+            const sepRow = Array(this.columns.length).fill(SEPARATOR)
             values = [...head, sepRow, ...tail]
 
             const headIdx = indexValues.slice(0, trimSize)
             const tailIdx = indexValues.slice(-trimSize)
-            const sepIdx = Array(this.index.nlevels).fill(separator)
+            const sepIdx = Array(this.index.nlevels).fill(SEPARATOR)
             indexValues = [...headIdx, sepIdx, ...tailIdx]
         }
 
@@ -160,13 +161,13 @@ export class Data extends EventTarget {
         if (this.columns.length > maxColumns) {
             const headCols = columnValues.slice(0, trimSize)
             const tailCols = columnValues.slice(-trimSize)
-            const sepCol = Array(this.columns.nlevels).fill(separator)
+            const sepCol = Array(this.columns.nlevels).fill(SEPARATOR)
             columnValues = [...headCols, sepCol, ...tailCols]
 
             values = values.map(row => {
                 const headVals = row.slice(0, trimSize)
                 const tailVals = row.slice(-trimSize)
-                return [...headVals, separator, ...tailVals]
+                return [...headVals, SEPARATOR, ...tailVals]
             })
 
             return new Data({
@@ -176,7 +177,7 @@ export class Data extends EventTarget {
                     names: this.columns.names,
                     dtypes: this.columns.dtypes && [
                         ...this.columns.dtypes.slice(0, trimSize),
-                        "[sep]",
+                        undefined,
                         ...this.columns.dtypes.slice(-trimSize)
                     ],
                     formatOptions: this.columns.formatOptions && [

@@ -1,6 +1,7 @@
 import { FormatDialog } from "./format-dialog.js"
 import { getFormatSpec } from "./format-specs.js"
 import { getPresetsForType, isCustomFormat, matchPreset } from "./format-presets.js"
+import { isSeparator } from "../../markers.js"
 
 export class FormatTable extends HTMLElement {
     constructor(data) {
@@ -214,7 +215,7 @@ export class FormatTable extends HTMLElement {
     getDtypesInData() {
         const dtypes = new Set()
         this.data.columns.attrs.forEach(attr => {
-            if (attr.dtype && attr.dtype !== "[sep]") {
+            if (attr.dtype) {
                 dtypes.add(attr.dtype)
             }
         })
@@ -308,7 +309,7 @@ export class FormatTable extends HTMLElement {
 
     buildRow(col, idx) {
         const attrs = this.data.columns.attrs[idx]
-        if (attrs.dtype === "[sep]") return ""
+        if (col.every(isSeparator)) return ""
         const presets = getPresetsForType(attrs.dtype)
         const isCustom = isCustomFormat(attrs.formatOptions, presets)
         const currentPreset = matchPreset(attrs.formatOptions, presets)

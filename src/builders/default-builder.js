@@ -284,7 +284,7 @@ export class DefaultTableBuilder extends BaseTableBuilder {
      * @returns {string} HTML string for the th element
      */
     buildColumnLabel(value, mappedValue, iloc) {
-        const selectedValue = mappedValue.at(-1) ?? ""
+        const selectedValue = this.formatLabel(mappedValue.at(-1))
         const attrs = this.data.columns.attrs[iloc]
 
         const attributes = {
@@ -344,7 +344,7 @@ export class DefaultTableBuilder extends BaseTableBuilder {
             "margin-edge-col": this.marginEdgeCols.includes(span.iloc),
         }
 
-        return `<th ${this.buildAttributeString(attributes)} part="column-group-header">${span.value[level] ?? ""}</th>`
+        return `<th ${this.buildAttributeString(attributes)} part="column-group-header">${this.formatLabel(span.value[level])}</th>`
     }
 
     // MARK: Body
@@ -426,7 +426,7 @@ export class DefaultTableBuilder extends BaseTableBuilder {
         // instead of empty placeholders (collapsed section)
         const dataCells = rowData
             ? rowData.values.map((value, icol) => this.buildCell(value, rowData.irow, icol)).join("")
-            : Array(this.data.columns.length).fill(null).map((_, icol) => this.buildCell("", 0, icol)).join("")
+            : this.data.columns.ilocs.map(icol => this.buildEmptyCell(icol)).join("")
 
         return `
             <tbody section-group part="section-group">

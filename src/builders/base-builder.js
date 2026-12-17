@@ -1,3 +1,5 @@
+import { isSeparator } from "../markers.js"
+
 export class BaseTableBuilder {
     constructor(data, options) {
         this.data = data
@@ -47,8 +49,19 @@ export class BaseTableBuilder {
     buildCell(value, irow, icol, indexValue) {
         const formattedValue = this.getFormattedValue(value, icol)
         const attributes = this.getCellAttributes(irow, icol, indexValue)
-        const part = this.getCellPart(irow, icol)
+        const part = this.getCellPart(value)
         return `<td ${attributes} part="${part}">${formattedValue}</td>`
+    }
+
+    /**
+     * Builds a data cell that holds no value, such as the cells next to a
+     * section header. Keeps the column attributes, skips formatting.
+     * @param {number} icol - Column position
+     * @returns {string} HTML string for the cell
+     */
+    buildEmptyCell(icol) {
+        const attributes = this.getCellAttributes(null, icol)
+        return `<td ${attributes} part="data-cell"></td>`
     }
 
     getFormattedValue(value, icol) {
@@ -95,14 +108,13 @@ export class BaseTableBuilder {
         return `${key}="${value}"`
     }
 
-    getCellPart(irow, icol) {
-        const attrs = this.data.columns.attrs[icol]
+    getCellPart(value) {
         const parts = ["data-cell"]
 
-        if (this.testMarginEdge(this.data.values[irow][icol])) {
+        if (this.testMarginEdge(value)) {
             parts.push("margin-cell")
         }
-        if (attrs.dtype === "[sep]") {
+        if (isSeparator(value)) {
             parts.push("separator-cell")
         }
 
@@ -111,6 +123,9 @@ export class BaseTableBuilder {
 
     // MARK: formatting
     formatValue(value, dtype, formatOptions) {
+        if (isSeparator(value)) {
+            return this.options.truncation.separator
+        }
         if (value === null || Number.isNaN(value)) {
             return this.options.naRep
         }
@@ -125,6 +140,18 @@ export class BaseTableBuilder {
         }
 
         return (formatters[dtype] || formatters.default)(value, formatOptions)
+    }
+
+    /**
+     * Formats a column header label. Labels are shown as is, without dtype formatting.
+     * @param {*} value - The label
+     * @returns {string} Display string for the label
+     */
+    formatLabel(value) {
+        if (isSeparator(value)) {
+            return this.options.truncation.separator
+        }
+        return value ?? ""
     }
 
     formatNumber(value, options) {
