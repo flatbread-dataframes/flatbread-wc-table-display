@@ -550,9 +550,9 @@ export class DefaultTableBuilder extends BaseTableBuilder {
                         level,
                         dataSlice: null
                     })
-                    lastPath = [...span.value]
                 }
             }
+            lastPath = [...span.value]
 
             // Add the data group
             groups.push({
